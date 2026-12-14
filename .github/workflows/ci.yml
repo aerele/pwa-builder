@@ -50,6 +50,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y mariadb-client
+          # mariadb-client 11.4+ requires TLS by default; the 10.6 service has none
+          printf '[client]\nskip-ssl\n' | sudo tee /etc/mysql/conf.d/skip-ssl.cnf
 
       - name: Setup
         run: |
