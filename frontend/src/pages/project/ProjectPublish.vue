@@ -29,11 +29,8 @@
             app
           </div>
           <div class="pub__go-hint">
-            {{
-              repoUrl
-                ? 'Publishing again pushes a new commit to the same repository.'
-                : 'The first publish creates the repository.'
-            }}
+            Use a dedicated repository. Publishing can overwrite manual changes
+            on the target branch.
           </div>
         </div>
         <button class="btn-primary" :disabled="!canPublish" @click="publish">
@@ -113,8 +110,9 @@
           <span v-if="jobStatus">job: {{ jobStatus }}</span>
         </div>
         <p class="pub__go-hint">
-          Install it on the target site with bench get-app, then open
-          https://&lt;site&gt;/frontend.
+          Fetch the repository with bench get-app, install the app on the target
+          site and run bench migrate to import its screens. Open the path in the
+          generated app’s website_route_rules.
         </p>
       </div>
     </div>

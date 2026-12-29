@@ -180,6 +180,7 @@ class TestPWAProject(FrappeTestCase):
 
 	@patch("pwa_builder.api.frappe.enqueue")
 	def test_export_project_enqueues_job(self, mock_enqueue):
+		set_github_credentials()
 		project = make_project()
 		api.export_project(project.name)
 
@@ -215,11 +216,30 @@ class TestPWAProject(FrappeTestCase):
 			self.assertTrue(frappe.has_permission("PWA GitHub Integration", "read"))
 			self.assertFalse(frappe.has_permission("PWA GitHub Integration", "write"))
 
-	def test_validate_needs_github_setup(self):
+	def test_export_needs_github_setup(self):
 		project = make_project()
-		result = api.validate_form_fields(project.name)
-		self.assertFalse(result["success"])
-		self.assertEqual(result["message"], "Setup PWA GitHub integration First")
+		with (
+			patch.object(frappe, "get_single", return_value=frappe._dict()),
+			self.assertRaises(frappe.ValidationError),
+		):
+			api.export_project(project.name)
+
+	def test_empty_dashboard_cannot_be_exported(self):
+		project = make_project()
+		make_screen(project.name, doctype_name="Number Card")
+		with patch(f"{GITHUB_MODULE}.clone_pwa_template") as clone:
+			self.assertFalse(api.schedule_export_project(project.name)["success"])
+			clone.assert_not_called()
+		self.assertIn("Dashboard", api.validate_form_fields(project.name)["forms_with_missing_fields"])
+
+	def test_text_editor_uses_mobile_multiline_control_only_in_export(self):
+		screen = make_screen(
+			make_project().name, fields=[{"fieldname": "description", "fieldtype": "Text Editor"}]
+		)
+		self.assertEqual(
+			json.loads(api.with_nav_order(screen))["pwa_form_fields"][0]["fieldtype"], "Long Text"
+		)
+		self.assertEqual(json.loads(screen.field_list)["pwa_form_fields"][0]["fieldtype"], "Text Editor")
 
 	def test_validate_reports_missing_mandatory_fields(self):
 		set_github_credentials()
@@ -241,7 +261,6 @@ class TestPWAProject(FrappeTestCase):
 		self.assertEqual(result["forms_with_missing_fields"]["ToDo"], {"ToDo": ["Description"]})
 
 	def test_validate_passes_with_mandatory_fields(self):
-		set_github_credentials()
 		project = make_project()
 		make_screen(
 			project.name,
@@ -296,7 +315,11 @@ class TestPWAProjectExport(FrappeTestCase):
 		self.workdir = tempfile.mkdtemp()
 		self.project = make_project("_Test Export App")
 		self.project.db_set({"theme_color": "#112233", "background_color": "#ffffff"})
-		self.screen = make_screen(self.project.name, fields=[{"fieldname": "description"}], nav_order=2)
+		self.screen = make_screen(
+			self.project.name,
+			fields=[{"fieldname": "description", "reqd": 1, "label": "Description"}],
+			nav_order=2,
+		)
 		self.template = self.make_template()
 
 	def tearDown(self):
@@ -336,7 +359,9 @@ class TestPWAProjectExport(FrappeTestCase):
 		) as f:
 			form = json.load(f)
 		self.assertEqual(form["nav_order"], 2)
-		self.assertEqual(form["pwa_form_fields"], [{"fieldname": "description"}])
+		self.assertEqual(
+			form["pwa_form_fields"], [{"fieldname": "description", "reqd": 1, "label": "Description"}]
+		)
 
 		with open(os.path.join(app_dir, "pwa_build", "public", "pwa", "manifest.webmanifest")) as f:
 			manifest = json.load(f)
@@ -372,8 +397,14 @@ class TestPWAProjectExport(FrappeTestCase):
 		self.assertEqual(self.form_files(), [f"{self.screen.name}.json"])
 		self.assertFalse(os.path.exists(os.path.join(self.workdir, "site_config.json")))
 
+	def test_disabled_screen_is_not_exported(self):
+		other = make_screen(self.project.name)
+		other.db_set("disable", 1)
+		self.export({"success": False, "error": "skip push"})
+		self.assertEqual(self.form_files(), [f"{self.screen.name}.json"])
+
 	def test_export_keeps_screens_with_same_title(self):
-		other = make_screen(self.project.name, fields=[{"fieldname": "status"}])
+		other = make_screen(self.project.name, fields=[{"fieldname": "description", "reqd": 1}])
 		other.db_set("title", self.screen.title.upper())
 		self.export({"success": False, "error": "skip push"})
 

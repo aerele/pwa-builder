@@ -7,3 +7,4 @@ node_modules
 __pycache__
 pwa_builder/public/frontend
 pwa_builder/www/frontend.html
+pwa_builder/www/pwa_builder_ui.html

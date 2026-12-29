@@ -189,8 +189,11 @@ def export_status(project_name: str):
 
 
 @frappe.whitelist()
-def export_project(project_name):
+def export_project(project_name: str):
 	frappe.has_permission("PWA-Project", ptype="write", doc=project_name, throw=True)
+	integration = frappe.get_single("PWA GitHub Integration")
+	if not (integration.github_username and integration.access_token):
+		frappe.throw(_("Connect GitHub in Settings before publishing."))
 	frappe.enqueue(
 		method="pwa_builder.api.schedule_export_project",
 		project_name=project_name,
@@ -204,11 +207,15 @@ def schedule_export_project(project_name):
 
 	# project doc
 	project_doc = frappe.get_doc("PWA-Project", project_name)
+	# A queued export may run after the user changes a screen.
+	validation = validate_form_fields(project_name)
+	if not validation["success"]:
+		return {"success": False, "error": validation["message"]}
 
 	git_clone_response = pwa_github_integration.clone_pwa_template(project_name)
 	if git_clone_response.get("success") and git_clone_response.get("public_folder_path"):
 		file_path = git_clone_response.get("public_folder_path")
-		if pwa_doctype := frappe.get_list("PWA DocType", {"project_name": project_doc.name}):
+		if pwa_doctype := frappe.get_list("PWA DocType", {"project_name": project_doc.name, "disable": 0}):
 			for doctype in pwa_doctype:
 				doc = frappe.get_doc("PWA DocType", doctype.name)
 				json_data = with_nav_order(doc)
@@ -271,6 +278,10 @@ def with_nav_order(doc):
 		data = json.loads(doc.field_list or "{}")
 	except ValueError:
 		return doc.field_list
+	# The v15 mobile renderer supports multiline text but has no rich text control.
+	for field in data.get("pwa_form_fields", []):
+		if field.get("fieldtype") == "Text Editor":
+			field["fieldtype"] = "Long Text"
 	data["nav_order"] = doc.nav_order or 0
 	return json.dumps(data, indent=4)
 
@@ -308,11 +319,6 @@ def brand_template(file_path, project_doc):
 def validate_form_fields(project_name: str):
 	frappe.has_permission("PWA-Project", ptype="read", doc=project_name, throw=True)
 	result = {"success": True, "forms_with_missing_fields": {}}
-	githubDoc = frappe.get_single("PWA GitHub Integration")
-	if not (githubDoc and githubDoc.github_username and githubDoc.access_token):
-		result["success"] = False
-		result["message"] = "Setup PWA GitHub integration First"
-		return result
 	if form_list := frappe.get_all(
 		"PWA DocType", {"project_name": project_name, "disable": 0}, ["name", "doctype_name"]
 	):
@@ -323,7 +329,13 @@ def validate_form_fields(project_name: str):
 			field_meta = frappe.db.get_value("PWA DocType", form.get("name"), "field_list") or {}
 			field_meta = json.loads(field_meta) if not isinstance(field_meta, dict) else field_meta
 			is_number_card = form.get("doctype_name") == "Number Card"
-			for field in field_meta.get("pwa_form_fields", []):
+			fields = field_meta.get("pwa_form_fields") or []
+			if is_number_card and not fields:
+				result["success"] = False
+				result["message"] = _("Add a Number Card to the dashboard before publishing.")
+				result["forms_with_missing_fields"]["Dashboard"] = {"Dashboard": [_("Number Card")]}
+				continue
+			for field in fields:
 				if is_number_card:
 					if not frappe.get_doc(field["fieldtype"], field["fieldname"]):
 						field = field.get("fieldtype")
@@ -361,6 +373,8 @@ def validate_form_fields(project_name: str):
 					mandatory_fields_child=mandatory_fields_child,
 					child_table_list=child_table_list,
 				)
+				if not fields and not (missing_fields_parent or missing_fields_child):
+					missing_fields_parent[form.doctype_name] = [_("At least one field")]
 				if missing_fields_parent.values() or missing_fields_child.values():
 					result["success"] = False
 					result["message"] = "Mandatory fields missing in the form/forms"

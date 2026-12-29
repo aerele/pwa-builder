@@ -71,7 +71,7 @@
         <button
           class="rowitem__act rowitem__act--danger"
           title="Remove"
-          @click="removeDoctype(r.name)"
+          @click="removeDoctype(r)"
         >
           <FeatherIcon name="trash-2" class="w-4 h-4" />
         </button>
@@ -137,7 +137,15 @@ async function addDoctype() {
   }
 }
 
-async function removeDoctype(name) {
+async function removeDoctype({ name, title, doctype_name }) {
+  if (
+    !confirm(
+      `Delete the “${
+        title || doctype_name
+      }” screen and its layout? This cannot be undone.`
+    )
+  )
+    return
   try {
     await del.submit({ doctype: 'PWA DocType', name })
     rows.reload()
@@ -343,6 +351,17 @@ async function removeDoctype(name) {
 @keyframes sp {
   to {
     transform: rotate(360deg);
+  }
+}
+@media (max-width: 620px) {
+  .add {
+    flex-wrap: wrap;
+  }
+  .add__link {
+    flex: 1 0 100%;
+  }
+  .add__in {
+    min-width: 0;
   }
 }
 </style>

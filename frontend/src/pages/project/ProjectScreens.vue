@@ -176,12 +176,13 @@
 
 <script setup>
 import { computed, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import {
   Button,
   Dialog,
   FeatherIcon,
   createListResource,
+  toast,
   createResource,
 } from 'frappe-ui'
 import PhoneFrame from '@/components/PhoneFrame.vue'
@@ -227,7 +228,7 @@ const rows = createListResource({
 })
 const list = computed(() => rows.data || [])
 const hasDashboard = computed(() =>
-  list.value.some((s) => s.title === 'Dashboard')
+  list.value.some((s) => s.doctype_name === 'Number Card')
 )
 
 function fieldsOf(s) {
@@ -255,6 +256,13 @@ function openNew() {
   showNew.value = true
 }
 
+const route = useRoute()
+if (SCREEN_TEMPLATES.some((item) => item.id === route.query.template)) {
+  openNew()
+  template.value = route.query.template
+  router.replace({ query: { ...route.query, template: undefined } })
+}
+
 async function createScreen() {
   if (creating.value) return
   error.value = ''
@@ -274,7 +282,11 @@ async function createScreen() {
       try {
         await applyScreenTemplate(props.projectId, doc, template.value)
       } catch (e) {
-        /* template prefill is best effort; the screen opens blank instead */
+        toast({
+          title: 'Could not load template fields',
+          text: 'The screen was created. Check the connection or add fields manually.',
+          icon: 'alert-circle',
+        })
       }
     }
     showNew.value = false

@@ -106,7 +106,19 @@
       </p>
 
       <!-- 3 panes: palette/inspector · canvas · live preview -->
-      <div class="bld__panes">
+      <div class="bld__views" role="group" aria-label="Editor view">
+        <button
+          v-for="view in ['Fields', 'Canvas', 'Preview']"
+          :key="view"
+          class="bld__tab"
+          :class="{ 'bld__tab--on': mobileView === view }"
+          :aria-pressed="mobileView === view"
+          @click="mobileView = view"
+        >
+          {{ view }}
+        </button>
+      </div>
+      <div class="bld__panes" :data-view="mobileView">
         <aside class="bld__left">
           <div class="bld__tabs">
             <button
@@ -215,6 +227,7 @@ const { isAdvanced } = useMode(props.projectId)
 const state = useBuilderState(props.projectId)
 
 const tab = ref('insert')
+const mobileView = ref('Canvas')
 const validating = ref(false)
 const showValidation = ref(false)
 const validationRows = ref([])
@@ -245,6 +258,7 @@ watch(
     ) {
       await state.openScreen(name)
       tab.value = 'insert'
+      mobileView.value = 'Canvas'
     }
   }
 )
@@ -263,6 +277,7 @@ async function switchScreen(event) {
 function onSelect(fieldname) {
   state.select(fieldname)
   tab.value = fieldname ? 'inspect' : 'insert'
+  if (fieldname) mobileView.value = 'Fields'
 }
 
 // Drag mutates the canvas array directly; snapshot it, and select drops.
@@ -641,6 +656,46 @@ onBeforeRouteLeave((to) => {
 @keyframes sp {
   to {
     transform: rotate(360deg);
+  }
+}
+.bld__views {
+  display: none;
+}
+@media (max-width: 1000px) {
+  .bld__views {
+    display: flex;
+    justify-content: space-around;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .bld__panes {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .bld__panes:not([data-view='Fields']) .bld__left,
+  .bld__panes:not([data-view='Canvas']) .bld__mid,
+  .bld__panes:not([data-view='Preview']) .bld__right {
+    display: none;
+  }
+}
+@media (max-width: 620px) {
+  .bld__bar {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 6px 10px;
+    gap: 4px;
+  }
+  .bld__switch {
+    flex: 1;
+    min-width: 0;
+    max-width: none;
+  }
+  .bld__bar-mid {
+    margin-left: auto;
+  }
+  .bld__bar-right {
+    width: 100%;
+    justify-content: flex-end;
   }
 }
 </style>

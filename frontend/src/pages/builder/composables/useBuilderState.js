@@ -32,7 +32,9 @@ export function useBuilderState(projectId) {
   const saving = ref(false)
   const loadError = ref('')
 
-  const isDashboard = computed(() => screen.value?.title === 'Dashboard')
+  const isDashboard = computed(
+    () => screen.value?.doctype_name === 'Number Card'
+  )
 
   // --- undo/redo: string snapshots of the canvas ---
   const past = ref([])
