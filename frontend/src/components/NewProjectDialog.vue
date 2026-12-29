@@ -46,11 +46,11 @@
           />
         </div>
         <div class="np__field">
-          <label>Route name</label>
+          <label>Subtitle</label>
           <input
             v-model="form.sub_title"
             type="text"
-            placeholder="e.g. field-service"
+            placeholder="e.g. On-site visits"
           />
         </div>
 

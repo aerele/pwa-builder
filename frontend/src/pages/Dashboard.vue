@@ -44,7 +44,7 @@
       </header>
       <div class="tpl__row">
         <button
-          v-for="t in templates"
+          v-for="t in SCREEN_TEMPLATES"
           :key="t.label"
           class="tpl"
           @click="startFromTemplate(t)"
@@ -124,6 +124,7 @@
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { FeatherIcon, createResource } from 'frappe-ui'
+import { SCREEN_TEMPLATES } from './builder/composables/screenTemplates'
 import ProjectThumb from '@/components/ProjectThumb.vue'
 import NewProjectDialog from '@/components/NewProjectDialog.vue'
 import { projects, relativeTime } from '@/data/projects'
@@ -230,17 +231,8 @@ function dismissChecklist() {
   localStorage.setItem('pwa-builder:gs-dismissed', '1')
 }
 
-const templates = [
-  { label: 'List', icon: 'list' },
-  { label: 'Form', icon: 'edit' },
-  { label: 'Dashboard', icon: 'bar-chart-2' },
-  { label: 'Blank', icon: 'plus' },
-]
-
-// Templates pre-seed the create flow. Screen-template wiring lands in Phase 3;
-// for now any tile opens the New-project dialog.
-function startFromTemplate(_t) {
-  showNew.value = true
+function startFromTemplate(template) {
+  router.push({ name: 'Templates', query: { template: template.id } })
 }
 </script>
 
