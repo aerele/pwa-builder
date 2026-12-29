@@ -242,8 +242,12 @@ const initials = computed(() => {
   overflow: auto;
 }
 @media (max-width: 1000px) {
-  .shell { height: 100dvh; }
-  .shell__body { flex-direction: column; }
+  .shell {
+    height: 100dvh;
+  }
+  .shell__body {
+    flex-direction: column;
+  }
   .shell__body :deep(.rail) {
     width: 100%;
     height: auto;
@@ -268,17 +272,33 @@ const initials = computed(() => {
   }
   .shell__body :deep(.rail__health),
   .shell__body :deep(.rail__spacer),
-  .shell__body :deep(.rail__adv) { display: none; }
-  .shell__topbar { padding: 0 8px; gap: 6px; }
-  .shell__brand { min-width: 0; gap: 4px; }
-  .shell__title, .shell__project {
+  .shell__body :deep(.rail__adv) {
+    display: none;
+  }
+  .shell__topbar {
+    padding: 0 8px;
+    gap: 6px;
+  }
+  .shell__brand {
+    min-width: 0;
+    gap: 4px;
+  }
+  .shell__title,
+  .shell__project {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 }
 @media (max-width: 600px) {
-  .shell__status, .shell__avatar, .shell__brand :deep(svg) { display: none; }
-  .shell__logo-img { width: 22px; height: 22px; }
+  .shell__status,
+  .shell__avatar,
+  .shell__brand :deep(svg) {
+    display: none;
+  }
+  .shell__logo-img {
+    width: 22px;
+    height: 22px;
+  }
 }
 </style>

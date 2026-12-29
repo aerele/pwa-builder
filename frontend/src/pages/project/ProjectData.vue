@@ -138,7 +138,14 @@ async function addDoctype() {
 }
 
 async function removeDoctype({ name, title, doctype_name }) {
-  if (!confirm(`Delete the “${title || doctype_name}” screen and its layout? This cannot be undone.`)) return
+  if (
+    !confirm(
+      `Delete the “${
+        title || doctype_name
+      }” screen and its layout? This cannot be undone.`
+    )
+  )
+    return
   try {
     await del.submit({ doctype: 'PWA DocType', name })
     rows.reload()
@@ -347,8 +354,14 @@ async function removeDoctype({ name, title, doctype_name }) {
   }
 }
 @media (max-width: 620px) {
-  .add { flex-wrap: wrap; }
-  .add__link { flex: 1 0 100%; }
-  .add__in { min-width: 0; }
+  .add {
+    flex-wrap: wrap;
+  }
+  .add__link {
+    flex: 1 0 100%;
+  }
+  .add__in {
+    min-width: 0;
+  }
 }
 </style>

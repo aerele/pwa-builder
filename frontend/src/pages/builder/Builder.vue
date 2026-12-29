@@ -658,7 +658,9 @@ onBeforeRouteLeave((to) => {
     transform: rotate(360deg);
   }
 }
-.bld__views { display: none; }
+.bld__views {
+  display: none;
+}
 @media (max-width: 1000px) {
   .bld__views {
     display: flex;
@@ -666,15 +668,34 @@ onBeforeRouteLeave((to) => {
     border-bottom: 1px solid var(--border);
     background: var(--surface);
   }
-  .bld__panes { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
-  .bld__panes:not([data-view="Fields"]) .bld__left,
-  .bld__panes:not([data-view="Canvas"]) .bld__mid,
-  .bld__panes:not([data-view="Preview"]) .bld__right { display: none; }
+  .bld__panes {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .bld__panes:not([data-view='Fields']) .bld__left,
+  .bld__panes:not([data-view='Canvas']) .bld__mid,
+  .bld__panes:not([data-view='Preview']) .bld__right {
+    display: none;
+  }
 }
 @media (max-width: 620px) {
-  .bld__bar { flex-wrap: wrap; height: auto; padding: 6px 10px; gap: 4px; }
-  .bld__switch { flex: 1; min-width: 0; max-width: none; }
-  .bld__bar-mid { margin-left: auto; }
-  .bld__bar-right { width: 100%; justify-content: flex-end; }
+  .bld__bar {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 6px 10px;
+    gap: 4px;
+  }
+  .bld__switch {
+    flex: 1;
+    min-width: 0;
+    max-width: none;
+  }
+  .bld__bar-mid {
+    margin-left: auto;
+  }
+  .bld__bar-right {
+    width: 100%;
+    justify-content: flex-end;
+  }
 }
 </style>

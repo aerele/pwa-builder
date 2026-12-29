@@ -29,7 +29,8 @@
             app
           </div>
           <div class="pub__go-hint">
-            Use a dedicated repository. Publishing can overwrite manual changes on the target branch.
+            Use a dedicated repository. Publishing can overwrite manual changes
+            on the target branch.
           </div>
         </div>
         <button class="btn-primary" :disabled="!canPublish" @click="publish">

@@ -189,7 +189,7 @@ def export_status(project_name: str):
 
 
 @frappe.whitelist()
-def export_project(project_name):
+def export_project(project_name: str):
 	frappe.has_permission("PWA-Project", ptype="write", doc=project_name, throw=True)
 	integration = frappe.get_single("PWA GitHub Integration")
 	if not (integration.github_username and integration.access_token):

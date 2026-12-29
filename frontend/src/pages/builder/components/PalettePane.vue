@@ -11,7 +11,13 @@
 
     <div v-if="loading" class="pal__hint">Loading fields…</div>
     <div v-else-if="!filtered.length" class="pal__hint">
-      {{ palette.length ? 'No matches.' : isDashboard ? 'No more Number Cards available. Create one in Desk to add it here.' : 'All fields are placed.' }}
+      {{
+        palette.length
+          ? 'No matches.'
+          : isDashboard
+          ? 'No more Number Cards available. Create one in Desk to add it here.'
+          : 'All fields are placed.'
+      }}
     </div>
 
     <!-- Drag onto the canvas, or click to append. Clone-pull leaves this
