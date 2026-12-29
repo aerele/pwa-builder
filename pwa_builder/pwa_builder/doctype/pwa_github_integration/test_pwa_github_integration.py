@@ -102,7 +102,11 @@ class TestClonePWATemplate(FrappeTestCase):
 		with open(os.path.join(self.source, "setup.py"), "w") as f:
 			f.write("# template")
 		repo.index.add(["setup.py"])
-		repo.index.commit("init")
+		self.revision = repo.index.commit("init").hexsha
+		with open(os.path.join(self.source, "setup.py"), "w") as f:
+			f.write("# newer template")
+		repo.index.add(["setup.py"])
+		repo.index.commit("newer")
 
 	def tearDown(self):
 		shutil.rmtree(self.source, ignore_errors=True)
@@ -113,13 +117,19 @@ class TestClonePWATemplate(FrappeTestCase):
 		legacy = os.path.join(get_site_path("public", "files"), "_test_clone_project")
 		os.makedirs(legacy)
 
-		result = clone_pwa_template(self.project, repo_url=self.source)
+		result = clone_pwa_template(self.project, repo_url=self.source, revision=self.revision)
 
 		self.assertTrue(result["success"])
 		private_files = os.path.realpath(get_site_path("private", "files"))
 		self.assertTrue(os.path.realpath(result["public_folder_path"]).startswith(private_files))
 		self.assertTrue(os.path.exists(os.path.join(result["public_folder_path"], "setup.py")))
+		self.assertEqual(Repo(result["public_folder_path"]).head.commit.hexsha, self.revision)
 		self.assertFalse(os.path.exists(legacy))
+
+	def test_missing_template_revision_fails_without_using_default_branch(self):
+		result = clone_pwa_template(self.project, repo_url=self.source, revision="a" * 40)
+		self.assertFalse(result["success"])
+		self.assertIsNone(result["public_folder_path"])
 
 	def test_clone_failure(self):
 		result = clone_pwa_template(self.project, repo_url=os.path.join(self.source, "missing"))

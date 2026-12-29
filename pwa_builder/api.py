@@ -219,7 +219,7 @@ def schedule_export_project(project_name):
 			brand_template(file_path, project_doc)
 			# rename the app
 			if renaming_result := rename_template_app(
-				app_path=file_path, new_app_name=project_doc.project_title, new_url="frontend"
+				app_path=file_path, new_app_name=project_doc.project_title
 			):
 				if renaming_result.get("success"):
 					if push_repo_result := pwa_github_integration.push_to_github(
@@ -287,6 +287,8 @@ def brand_template(file_path, project_doc):
 			manifest = json.load(manifest_file)
 		manifest["name"] = title
 		manifest["short_name"] = title
+		# The generated router and www page both use the scrubbed project name.
+		manifest["start_url"] = manifest["scope"] = f"/{scrub(title)}"
 		if project_doc.get("theme_color"):
 			manifest["theme_color"] = project_doc.theme_color
 		if project_doc.get("background_color"):

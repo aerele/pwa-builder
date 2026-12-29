@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - develop
+      - version-15
   pull_request:
 
 concurrency:
@@ -78,3 +79,18 @@ jobs:
           bench --site test_site run-tests --app pwa_builder
         env:
           TYPE: server
+
+      - name: Generate, install and verify a v15 mobile app
+        working-directory: /home/runner/frappe-bench
+        run: |
+          check_app() {
+            (cd sites && ../env/bin/python "$GITHUB_WORKSPACE/.github/scripts/check_generated_app.py" "$1" test_site)
+          }
+          check_app generate
+          export PYTHONPATH="$PWD/apps/sales_mobile:${PYTHONPATH:-}"
+          echo sales_mobile >> sites/apps.txt
+          bench --site test_site install-app sales_mobile
+          for pass in 1 2; do
+            bench --site test_site migrate --skip-search-index
+            check_app verify
+          done

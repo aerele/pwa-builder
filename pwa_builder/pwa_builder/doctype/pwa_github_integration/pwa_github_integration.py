@@ -135,7 +135,13 @@ def push_to_github(path, repo_name, current_default_branch=None, last_push_commi
 		frappe.log_error(frappe.get_traceback(), "Git Push Failed")
 		return {'success': False, 'error': str(e)}
 
-def clone_pwa_template(project_name,repo_url="https://github.com/aerele/pwa_build.git"):
+
+# Update together with the generated-app installation test on each v15 release.
+TEMPLATE_URL = "https://github.com/aerele/pwa_build.git"
+TEMPLATE_REVISION = "78e73b8655c95bdd4f3fedac23d0f5a7835e6f2d"
+
+
+def clone_pwa_template(project_name, repo_url=TEMPLATE_URL, revision=TEMPLATE_REVISION):
 
 	project_name = scrub(project_name)
 	# clone under private files: the export workdir holds a .git dir and must
@@ -154,7 +160,8 @@ def clone_pwa_template(project_name,repo_url="https://github.com/aerele/pwa_buil
 
 	# Clone the repository into the public folder
 	try:
-		Repo.clone_from(repo_url, public_folder)
+		template = Repo.clone_from(repo_url, public_folder, no_checkout=True)
+		template.git.checkout("--detach", revision)
 		result['public_folder_path'] = public_folder
 		result['project_folder_path'] = project_folder
 		result['success'] = True

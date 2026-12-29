@@ -33,7 +33,7 @@ Then open `https://<your-site>/pwa-builder` to use the builder, or open the **PW
 3. Design screens in the builder: drag fields from the palette, tweak them in the inspector, and watch the live phone preview.
 4. Arrange the screen order in **Flow**.
 5. Set your GitHub username and token in **Settings**, then hit **Publish**. The generated Frappe app is pushed to your repository.
-6. Install the generated app on your site and access the PWA at `https://<your-site-name>/<your-pwa-project-name>`.
+6. Install the generated app on your site and access the PWA at `https://<your-site-name>/<your-pwa-project-name>`. For example, **Sales Mobile** opens at `/sales_mobile`. If upgrading a generated app that used `/frontend`, update bookmarks and reinstall the PWA shortcut after deployment.
 
 ## Development
 

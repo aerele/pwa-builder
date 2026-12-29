@@ -353,6 +353,26 @@ class TestPWAProjectExport(FrappeTestCase):
 		self.assertEqual(self.project.github_default_branch, "version-1")
 		self.assertEqual(self.project.last_push_commit, "version-1")
 
+	def test_generated_page_matches_manifest_and_router(self):
+		app_dir = self.template["public_folder_path"]
+		with open(os.path.join(app_dir, "pwa_build", "hooks.py"), "w") as hooks:
+			hooks.write("website_route_rules = [{'from_route': '/pwa/<path:app_path>', 'to_route': 'pwa'}]")
+		with (
+			patch(f"{GITHUB_MODULE}.clone_pwa_template", return_value=self.template),
+			patch(f"{GITHUB_MODULE}.push_to_github", return_value={"success": False, "error": "skip push"}),
+		):
+			result = api.schedule_export_project(self.project.name)
+		self.assertEqual(result["error"], "skip push")
+		slug = scrub(self.project.project_title)
+		app = os.path.join(self.workdir, slug, slug)
+		self.assertTrue(os.path.isfile(os.path.join(app, "www", f"{slug}.html")))
+		with open(os.path.join(app, "public", slug, "manifest.webmanifest")) as f:
+			manifest = json.load(f)
+		self.assertEqual(manifest["start_url"], f"/{slug}")
+		self.assertEqual(manifest["scope"], f"/{slug}")
+		with open(os.path.join(app, "hooks.py")) as f:
+			self.assertIn(f"/{slug}/<path:app_path>", f.read())
+
 	def test_export_push_failure_keeps_project(self):
 		result, _ = self.export({"success": False, "error": "Bad credentials"})
 
